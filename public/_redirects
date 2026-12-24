@@ -1,3 +1,8 @@
-http://treact.netlify.app/* https://treact.owaiskhan.me/:splat 301!
-https://treact.netlify.app/* https://treact.owaiskhan.me/:splat 301!
-/*  /index.html  200
+/features  /fonctionnalites/  301
+/pricing   /tarifs/  301
+/about     /a-propos/  301
+/blog      /  301
+/login     /  302
+/signup    /contact/  302
+/thank-you /  301
+/*         /404.html  404

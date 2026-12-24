@@ -1,68 +1,47 @@
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+# Order Craft website
 
-## Available Script
+The public website of Order Craft, in French (`/`), Arabic (`/ar/`, right to left) and English (`/en/`).
+Every page is written to a plain HTML file at build time, so it can be hosted anywhere that serves files.
 
-In the project directory, you can run:
+## Run it
 
-### `yarn start`
+```bash
+npm install
+npm run dev       # work on it
+npm run build     # writes the finished site to dist/
+npm run preview   # look at dist/ locally
+```
 
-Runs the app in the development mode.<br />
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Node 20 or newer.
 
-The page will reload if you make edits.<br />
-You will also see any lint errors in the console.
+## Settings
 
-### `yarn test`
+Copy `.env.example` to `.env`, or set these when building:
 
-Launches the test runner in the interactive watch mode.<br />
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+| Variable | What it does |
+| --- | --- |
+| `VITE_SITE_URL` | The final address, such as `https://example.com`. Adds canonical links, language links, share images and `sitemap.xml`. Set it before going live. |
+| `VITE_LOGIN_URL` | The address of the venue dashboard. The "Log in" link appears only when this is set. |
 
-### `yarn build`
+## Where things are
 
-Builds the app for production to the `build` folder.<br />
-It correctly bundles React in production mode and optimizes the build for the best performance.
+| To change | Edit |
+| --- | --- |
+| Texts | `src/content/fr.js`, `ar.js`, `en.js` (same keys in all three) |
+| Phone, WhatsApp, e-mail, calculator prices, page addresses | `src/site.js` |
+| Prices as written on the page | `pricing.plans` in each content file |
+| App recordings and screenshots | `public/media/fr`, `public/media/en` (Arabic pages use the French ones, because the app has no Arabic interface) |
+| Films and their subtitles | `public/media/film` |
+| Colours and type | the top of `src/styles/base.css` |
 
-The build is minified and the filenames include the hashes.<br />
-Your app is ready to be deployed!
+The app was filmed with a demo café, and the site says so next to the screens.
+The contact form has no server: it writes the message and opens WhatsApp or the visitor's mail app.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Hosting
 
-### `yarn eject`
+Upload `dist/`. Addresses end in a folder (`/tarifs/`), so the host must serve `index.html` inside folders:
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+- **S3 with CloudFront**: with a private bucket, add a CloudFront Function on viewer request that appends `index.html` to addresses ending in `/`. Use `/404.html` as the error page, with status 404.
+- **Netlify and similar**: works as is. `public/_redirects` forwards the old site's addresses there. On another host, add the same redirects by hand.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/code-splitting
-
-### Analyzing the Bundle Size
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size
-
-### Making a Progressive Web App
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app
-
-### Advanced Configuration
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/advanced-configuration
-
-### Deployment
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/deployment
-
-### `yarn build` fails to minify
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify
+Files in `dist/assets/` have a new name whenever they change and can be cached for a year. Files in `media/` and `brand/` keep their names, so give them a shorter cache.

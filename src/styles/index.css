@@ -1,0 +1,8 @@
+@import "@fontsource-variable/bricolage-grotesque/wght.css";
+@import "@fontsource/libre-caslon-text/400-italic.css";
+@import "@fontsource-variable/alexandria/wght.css";
+@import "@fontsource/aref-ruqaa/arabic-400.css";
+@import "./base.css";
+@import "./layout.css";
+@import "./home.css";
+@import "./pages.css";

@@ -1,0 +1,1 @@
+{ "name": "Order Craft", "short_name": "Order Craft", "start_url": "/", "display": "browser", "background_color": "#f1eac8", "theme_color": "#0f3227", "icons": [{ "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png" }] }
