@@ -42,6 +42,6 @@ The contact form has no server: it writes the message and opens WhatsApp or the 
 Upload `dist/`. Addresses end in a folder (`/tarifs/`), so the host must serve `index.html` inside folders:
 
 - **S3 with CloudFront**: with a private bucket, add a CloudFront Function on viewer request that appends `index.html` to addresses ending in `/`. Use `/404.html` as the error page, with status 404.
-- **Netlify and similar**: works as is. `public/_redirects` forwards the old site's addresses there. On another host, add the same redirects by hand.
+- **Netlify**: `netlify.toml` holds the build settings and takes the address from Netlify, so `VITE_SITE_URL` is not needed there. `public/_redirects` forwards the old site's addresses there. On another host, add the same redirects by hand.
 
 Files in `dist/assets/` have a new name whenever they change and can be cached for a year. Files in `media/` and `brand/` keep their names, so give them a shorter cache.

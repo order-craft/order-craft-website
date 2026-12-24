@@ -1,0 +1,17 @@
+[build]
+  # Netlify gives the site's main address in $URL, so canonical links and the sitemap follow the domain.
+  command = "VITE_SITE_URL=${VITE_SITE_URL:-$URL} npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/media/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
