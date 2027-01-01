@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { LANGS, PAGES, SITE, pathFor, waLink } from "../site.js";
-import { Mail, Phone, WhatsApp } from "./Icons.jsx";
+import { Mail, Person, Phone, WhatsApp } from "./Icons.jsx";
 
 function LanguageSwitch({ page, lang, label }) {
   const target = page in PAGES ? page : "home";
@@ -14,7 +14,10 @@ function LanguageSwitch({ page, lang, label }) {
           hrefLang={code}
           aria-label={l.label}
           aria-current={code === lang ? "true" : undefined}
-          onClick={() => localStorage.setItem("oc-lang", code)}
+          onClick={(e) => {
+            localStorage.setItem("oc-lang", code);
+            e.currentTarget.hash = location.hash; // stay on the same post or tab
+          }}
         >
           {l.short}
         </a>
@@ -47,6 +50,21 @@ function LanguageOffer({ page, lang }) {
   );
 }
 
+function AccountLink({ page, lang, t }) {
+  const [known, setKnown] = useState(false);
+  useEffect(() => {
+    const look = () => setKnown(!!localStorage.getItem("oc-session"));
+    look();
+    addEventListener("oc-session-changed", look);
+    return () => removeEventListener("oc-session-changed", look);
+  }, []);
+  return (
+    <a className="header-account" href={pathFor("account", lang)} aria-current={page === "account" ? "page" : undefined}>
+      <Person /><span>{known ? t.ui.nav.account : t.ui.signIn}</span>
+    </a>
+  );
+}
+
 function Header({ page, lang, t }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef(null);
@@ -75,6 +93,7 @@ function Header({ page, lang, t }) {
           {SITE.loginUrl && <a href={SITE.loginUrl}>{t.ui.login}</a>}
         </nav>
         <LanguageSwitch page={page} lang={lang} label={t.ui.language} />
+        <AccountLink page={page} lang={lang} t={t} />
         <a className="btn btn-gold header-cta" href={pathFor("contact", lang)}>{t.ui.demo}</a>
         <button ref={toggle} type="button" className="burger" aria-expanded={open} aria-controls="site-nav" aria-label={open ? t.ui.menuClose : t.ui.menuOpen} onClick={() => setOpen(!open)}>
           <span /><span />

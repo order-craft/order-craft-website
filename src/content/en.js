@@ -5,10 +5,11 @@ export default {
     pricing: ["Pricing | Order Craft", "4% as you go, 240 TND a month or 2,640 TND a year. Work out the cheapest plan for your venue."],
     about: ["About | Order Craft", "The Tunisian team behind Order Craft, QR code ordering for cafés and restaurants."],
     contact: ["Free demo and contact | Order Craft", "Tell us about your café or restaurant. Free demo by WhatsApp, phone or email."],
+    account: ["My account | Order Craft", "News from cafés and restaurants, your orders and spending."],
   },
   ui: {
-    nav: { home: "Home", features: "Features", pricing: "Pricing", about: "About", contact: "Contact" },
-    demo: "Get a demo", login: "Log in", menuOpen: "Open menu", menuClose: "Close menu", skip: "Skip to content", language: "Language",
+    nav: { home: "Home", features: "Features", pricing: "Pricing", about: "About", contact: "Contact", account: "My account" },
+    demo: "Get a demo", login: "Venue login", signIn: "Sign in", needsScript: "Turn on JavaScript to open your account.", reload: "The page did not load. Try again", menuOpen: "Open menu", menuClose: "Close menu", skip: "Skip to content", language: "Language",
     play: "Play", pause: "Pause", replay: "Replay", demoData: "Real screens from the app, with data from a demo café.",
     waText: "Hello, I'd like a demo of Order Craft for my venue.",
     allFeatures: "See the full menu", whatsapp: "WhatsApp", call: "Call", email: "Email",

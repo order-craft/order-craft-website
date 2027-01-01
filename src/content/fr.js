@@ -5,10 +5,11 @@ export default {
     pricing: ["Tarifs | Order Craft", "4 % à l'usage, 240 TND par mois ou 2 640 TND par an. Calculez la formule la moins chère pour votre établissement."],
     about: ["À propos | Order Craft", "L'équipe tunisienne derrière Order Craft, la commande par QR code pour cafés et restaurants."],
     contact: ["Démo gratuite et contact | Order Craft", "Parlez-nous de votre café ou restaurant. Démo gratuite par WhatsApp, téléphone ou e-mail."],
+    account: ["Mon compte | Order Craft", "Actualités des cafés et restaurants, commandes et dépenses."],
   },
   ui: {
-    nav: { home: "Accueil", features: "Fonctionnalités", pricing: "Tarifs", about: "À propos", contact: "Contact" },
-    demo: "Demander une démo", login: "Connexion", menuOpen: "Ouvrir le menu", menuClose: "Fermer le menu", skip: "Aller au contenu", language: "Langue",
+    nav: { home: "Accueil", features: "Fonctionnalités", pricing: "Tarifs", about: "À propos", contact: "Contact", account: "Mon compte" },
+    demo: "Demander une démo", login: "Espace établissement", signIn: "Se connecter", needsScript: "Activez JavaScript pour ouvrir votre compte.", reload: "La page ne s'est pas chargée. Réessayer", menuOpen: "Ouvrir le menu", menuClose: "Fermer le menu", skip: "Aller au contenu", language: "Langue",
     play: "Lire", pause: "Pause", replay: "Revoir", demoData: "Écrans réels de l'application, avec les données d'un café de démonstration.",
     waText: "Bonjour, je voudrais une démo d'Order Craft pour mon établissement.",
     allFeatures: "Voir toute la carte", whatsapp: "WhatsApp", call: "Appeler", email: "E-mail",

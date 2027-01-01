@@ -3,9 +3,9 @@ import App from "./App.jsx";
 import fr from "./content/fr.js";
 import en from "./content/en.js";
 import ar from "./content/ar.js";
-import { LANGS, PRICES, SITE, pathFor, routes } from "./site.js";
+import { LANGS, PRICES, SITE, UNLISTED, pathFor, routes } from "./site.js";
 
-export { routes, SITE, LANGS, pathFor };
+export { routes, SITE, LANGS, UNLISTED, pathFor };
 export const content = { fr, en, ar };
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -16,6 +16,8 @@ export function render({ page, lang }) {
   const [title, description] = page === "notFound" ? [`${t.notFound[0]} | Order Craft`, ""] : t.meta[page];
   const head = [`<title>${esc(title)}</title>`];
   if (page === "notFound") return { html, head: head.concat('<meta name="robots" content="noindex" />').join("\n    ") };
+
+  if (UNLISTED.includes(page)) head.push('<meta name="robots" content="noindex" />');
 
   const abs = (p) => SITE.url + p;
   head.push(

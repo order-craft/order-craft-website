@@ -7,6 +7,8 @@ export const SITE = {
   email: "ordercraft2025@gmail.com",
   // Set at build time once the domain is known, e.g. VITE_SITE_URL=https://example.com npm run build
   url: (import.meta.env?.VITE_SITE_URL || "").replace(/\/$/, ""),
+  // The Order Craft backend: accounts, news and orders.
+  apiUrl: (import.meta.env?.VITE_API_URL || "https://order-craft-backend-1.onrender.com").replace(/\/$/, ""),
   // Public address of the venue dashboard. The "Log in" link shows only when this is set.
   loginUrl: import.meta.env?.VITE_LOGIN_URL || "",
 };
@@ -27,7 +29,11 @@ export const PAGES = {
   pricing: { fr: "tarifs/", ar: "pricing/", en: "pricing/" },
   about: { fr: "a-propos/", ar: "about/", en: "about/" },
   contact: { fr: "contact/", ar: "contact/", en: "contact/" },
+  account: { fr: "compte/", ar: "account/", en: "account/" },
 };
+
+// Private to each person, so search engines leave it out.
+export const UNLISTED = ["account"];
 
 export const pathFor = (page, lang) => LANGS[lang].prefix + PAGES[page][lang];
 

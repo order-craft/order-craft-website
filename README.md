@@ -9,7 +9,8 @@ Every page is written to a plain HTML file at build time, so it can be hosted an
 npm install
 npm run dev       # work on it
 npm run build     # writes the finished site to dist/
-npm run preview   # look at dist/ locally
+npm run preview   # look at dist/ locally, with the security headers of the real site
+npm test          # checks dist/ in Google Chrome, with a stand-in for the backend
 ```
 
 Node 20 or newer.
@@ -22,6 +23,13 @@ Copy `.env.example` to `.env`, or set these when building:
 | --- | --- |
 | `VITE_SITE_URL` | The final address, such as `https://example.com`. Adds canonical links, language links, share images and `sitemap.xml`. Set it before going live. |
 | `VITE_LOGIN_URL` | The address of the venue dashboard. The "Log in" link appears only when this is set. |
+| `VITE_API_URL` | The Order Craft backend. Customer accounts, news, orders and spending come from there. It also goes into the security policy, so rebuild after changing it. |
+
+## Customer accounts
+
+`/compte/` (`/ar/account/`, `/en/account/`) is the signed-in side: news, orders, spending and settings. Its code is in `src/account/` and loads only on that page; its texts are in `src/account/text/`. To try it with demo data, run `npm run demo` in `order-craft-backend` and start this site with `VITE_API_URL=http://localhost:3123 npm run dev`.
+
+The build writes `dist/_headers`, which Netlify reads. On another host, send the same headers: the Content-Security-Policy is what keeps a customer's session out of reach of foreign scripts.
 
 ## Where things are
 

@@ -10,7 +10,7 @@ const loaders = {
 };
 
 const root = document.getElementById("root");
-const route = window.__ROUTE__ || matchRoute(location.pathname) || { page: "notFound", lang: "fr" };
+const route = (root.dataset.page && { page: root.dataset.page, lang: root.dataset.lang }) || matchRoute(location.pathname) || { page: "notFound", lang: "fr" };
 
 loaders[route.lang]().then(({ default: t }) => {
   const app = <App page={route.page} lang={route.lang} t={t} />;

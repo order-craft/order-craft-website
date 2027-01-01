@@ -12,5 +12,8 @@ export const Phone = () => (
 export const Mail = () => (
   <svg {...line}><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" /></svg>
 );
+export const Person = () => (
+  <svg {...line}><circle cx="12" cy="8" r="4" /><path d="M4 21c.6-4 3.800-6 8-6s7.400 2 8 6" /></svg>
+);
 export const Play = () => (<svg {...base} fill="currentColor"><path d="M7 4.500v15l12.500-7.500L7 4.500Z" /></svg>);
 export const Pause = () => (<svg {...base} fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>);
