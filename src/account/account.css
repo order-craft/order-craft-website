@@ -54,9 +54,10 @@
 }
 
 .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.chips button { min-height: 2.6rem; padding: 0.35rem 1.1rem; border: 1.5px solid #cfc49b; border-radius: 99px; font-weight: 600; font-size: 0.95rem; background: var(--card); }
-.chips button:hover { border-color: var(--pine-deep); }
-.chips [aria-pressed="true"] { background: var(--pine-deep); border-color: var(--pine-deep); color: #fff; }
+.chips :is(button, a) { min-height: 2.6rem; padding: 0.35rem 1.1rem; border: 1.5px solid #cfc49b; border-radius: 99px; font-weight: 600; font-size: 0.95rem; background: var(--card); }
+.chips :is(button, a):hover { border-color: var(--pine-deep); }
+.chips a { display: inline-flex; align-items: center; text-decoration: none; }
+.chips :is([aria-pressed="true"], [aria-current]) { background: var(--pine-deep); border-color: var(--pine-deep); color: #fff; }
 
 .empty { display: grid; justify-items: center; gap: 0.6rem; padding: 3rem 1.25rem; text-align: center; border: 2px dashed #d3c998; border-radius: var(--radius); }
 .empty :is(h1, h2) { font-size: 1.3rem; }
@@ -147,7 +148,7 @@
 dialog { border: 0; padding: 0; color: var(--ink); }
 dialog::backdrop { background: rgb(10 25 18 / 0.72); }
 .ask { width: min(30rem, 100% - 2rem); padding: 1.75rem; border-radius: var(--radius); background: var(--card); }
-.ask form { display: grid; gap: 1rem; }
+.ask form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .account .ask h2 { font-size: 1.4rem; }
 .lightbox { width: 100%; height: 100%; max-width: none; max-height: none; background: #0b1713; color: #fff; }
 .lightbox[open] { display: grid; place-items: center; }
@@ -240,6 +241,63 @@ dialog::backdrop { background: rgb(10 25 18 / 0.72); }
 .column:first-child .column-tip { inset-inline-start: 0; }
 .column:last-child .column-tip { inset-inline-end: 0; }
 @media (max-width: 520px) { .columns:has(> :nth-child(8)) > :nth-child(odd) small { visibility: hidden; } }
+
+/* Cafés: list, menu, tables, points */
+.back { justify-self: start; }
+.search input { width: 100%; min-height: 3rem; padding-inline: 1.1rem; border: 1.5px solid #8f9a86; border-radius: 99px; background: #fff; }
+.places { display: grid; gap: 1rem; }
+.place-card { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.25rem; border-radius: var(--radius); background: var(--card); text-decoration: none; line-height: 1.4; box-shadow: 0 14px 34px -28px rgb(60 35 5 / 0.8); }
+.place-card:hover strong { text-decoration: underline; }
+.place-card > span:last-child { min-width: 0; flex: 1; }
+.place-card strong { display: block; font-size: 1.15rem; overflow-wrap: anywhere; }
+.place-card small { display: block; font-size: 0.92rem; color: var(--ink-soft); }
+.tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; }
+.tags:empty { display: none; }
+.place-card .tags { margin-block-start: 0.45rem; }
+.with-icon { display: flex; align-items: center; gap: 0.35rem; }
+.points-line { padding: 0.8rem 1.1rem; border-radius: 10px; background: #fbe6b8; color: #573a00; }
+.points-line b { display: block; }
+.jump { position: sticky; top: 8.4rem; z-index: 3; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-block: 0.5rem; background: #f6f1de; }
+.jump button { flex: none; }
+.place-menu { display: grid; gap: 2.5rem; }
+.place-menu section { display: grid; gap: 1.5rem; }
+.account .place-menu h2 { font-size: 2rem; text-align: center; color: var(--rust); outline: none; scroll-margin-top: 13rem; }
+.place-menu h3 { padding-block-end: 0.5rem; border-block-end: 1px solid #e5dcbb; }
+.place-menu ul { display: grid; gap: 1.1rem; margin-block-start: 1rem; }
+.dish { display: flex; gap: 1rem; position: relative; }
+.dish > img { flex: none; width: 4.5rem; height: 4.5rem; border-radius: 10px; object-fit: cover; background: #e9e0c0; }
+.dish > div { flex: 1; min-width: 0; display: grid; align-content: start; gap: 0.25rem; }
+.dish strong { overflow-wrap: anywhere; min-width: 0; }
+.dish s { color: var(--ink-soft); font-size: 0.9rem; white-space: nowrap; }
+.dish.is-gone :is(img, .dish-line) { opacity: 0.55; }
+.stars-small { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.9rem; font-weight: 600; }
+.stars-small svg { color: #b87700; }
+.earn { font-size: 0.88rem; font-weight: 650; color: var(--pine); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; align-items: start; }
+.ask .pair input { min-width: 0; padding-inline: 0.6rem; }
+.ask textarea { width: 100%; padding: 0.7rem 0.9rem; border: 1.5px solid #8f9a86; border-radius: 8px; background: #fff; resize: vertical; }
+.order h2 a { text-decoration: none; }
+.order h2 a:hover { text-decoration: underline; }
+.order > .bubble { margin-block-start: 0.7rem; }
+.order > .text-btn { display: block; }
+.order > .comment-tools { margin-block-start: 0.5rem; padding-inline-start: 0; font-size: 0.95rem; }
+.big-points { font-size: 1.35rem; white-space: nowrap; }
+.rewards > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.4rem 1rem; padding-block: 0.4rem; }
+.rewards .rank-bar { display: block; border-radius: 4px; background: #eee5c6; }
+.is-earned { color: var(--pine); }
+.is-spent { color: #8a3312; }
+.rate { margin: 0; padding: 0; border: 0; min-width: 0; }
+.rate legend { padding: 0; font-weight: 650; }
+.rate > div { display: flex; gap: 0.15rem; }
+.rate label { position: relative; display: grid; place-items: center; width: 3rem; height: 3rem; color: #cfc49b; cursor: pointer; }
+.rate label.is-on { color: #d18a00; }
+.rate label:has(:focus-visible) { outline: 3px solid var(--saffron); border-radius: 8px; }
+@media (max-width: 760px) {
+  .jump { top: 4.5rem; }
+  .account .place-menu h2 { scroll-margin-top: 9rem; }
+  .place-head > .btn { width: 100%; }
+}
+@media (max-width: 420px) { .tabs a { font-size: 0.74rem; padding-inline: 0.1rem; } .dish > img { width: 3.5rem; height: 3.5rem; } }
 
 .toasts { position: fixed; z-index: 30; inset-inline: 1rem; bottom: 1.5rem; display: grid; justify-items: center; pointer-events: none; }
 .toast { padding: 0.8rem 1.3rem; border-radius: 10px; background: var(--pine-deep); color: #fff; font-weight: 600; box-shadow: 0 12px 30px -10px rgb(0 0 0 / 0.5); }

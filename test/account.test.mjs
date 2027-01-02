@@ -35,6 +35,16 @@ const post = {
 const customer = { id: "c".repeat(24), fullName: "Test Person", email: "t@example.com", language: "en", emailVerified: true };
 const months = Array.from({ length: 12 }, (_, i) => ({ month: `2026-${String(i + 1).padStart(2, "0")}`, spent: i * 10, orders: i }));
 
+const menu = {
+  place, requests: { maxParty: 8 }, loyalty: { points: 40 },
+  sections: [{ id: "s1", name: "<i>Bar</i>", categories: [{ id: "c1", name: "Hot", products: [
+    { id: "p1", name: "<img src=x onerror=alert(2)>", description: "<script>alert(3)</script>", img: "javascript:alert(1)", price: 6.5, fullPrice: 8, available: true, rating: { stars: 4.5, count: 3 }, earn: 6, cost: 30 },
+    { id: "p2", name: "A very long product name that has to wrap on a small phone", description: "", img: null, price: 3, fullPrice: null, available: false, rating: null, earn: 0, cost: null },
+  ] }] }, { id: "s2", name: "Kitchen", categories: [{ id: "c2", name: "Plates", products: [{ id: "p3", name: "Couscous", description: "", img: null, price: 20, fullPrice: null, available: true, rating: null, earn: 20, cost: 900 }] }] }],
+};
+const table = { id: "d".repeat(24), name: "Test Person", phone: "+21620000000", partySize: 2, start: "2030-01-01T18:00:00Z", end: "2030-01-01T20:00:00Z", note: "<b>note</b>", status: "confirmed", table: { id: "t", number: 4 }, reply: "<img src=x onerror=alert(4)>", cancelledBy: null, createdAt: "2026-12-30T10:00:00Z", place };
+const order = { id: "e".repeat(24), date: new Date(Date.now() - 3600e3).toISOString(), status: "archived", paid: true, total: 6.5, rewardPoints: null, tableNumber: 1, place, items: [{ productId: "p1", name: "Latte", quantity: 1, unitPrice: 6.5 }], reorder: null };
+
 /** A page signed in (or not) whose backend answers from `answers`. */
 const open = async ({ lang = "en", hash = "", signedIn = true, phone = false, answers = {} } = {}) => {
   const context = await browser.newContext({ viewport: phone ? { width: 360, height: 740 } : { width: 1280, height: 900 } });
@@ -45,6 +55,10 @@ const open = async ({ lang = "en", hash = "", signedIn = true, phone = false, an
     "GET /customer/feed": { posts: [post], nextCursor: null },
     "GET /customer/events": { posts: [post] },
     "GET /customer/spending": { spent: 42.5, orders: 3, average: 14.167, previous: { spent: 20, orders: 1 }, placeCount: 1, places: [{ place, spent: 42.5, orders: 3 }], products: [{ name: "Latte", place: "Café", quantity: 3, spent: 19.5 }], months, weekdays: [0, 1, 2, 0, 0, 0, 0] },
+    "GET /customer/places": { places: [{ ...place, takesRequests: true, loyalty: { points: 40 } }], nextPage: null },
+    [`GET /customer/places/${place.id}/menu`]: menu,
+    "GET /customer/reservations": { reservations: [table], nextCursor: null },
+    "GET /customer/loyalty": { accounts: [{ place, points: 40, active: true, rewards: [{ id: "p1", name: "<b>Latte</b>", img: null, cost: 30 }, { id: "p3", name: "Couscous", img: null, cost: 900 }] }], history: [{ id: "h1", kind: "reward", points: -30, product: "Latte", date: "2026-12-30T10:00:00Z", place: place.name }], nextCursor: null },
     "GET /customer/orders": { orders: [], nextCursor: null },
     ...answers,
   };
@@ -100,6 +114,66 @@ test("hostile content from a venue stays text", async () => {
   await close();
 });
 
+test("hostile names, notes and replies from cafés stay text on the new pages", async () => {
+  const { page, problems, close } = await open({ hash: `#/place/${place.id}` });
+  await page.waitForSelector(".dish");
+  assert.equal(await page.locator(".dish strong").first().textContent(), "<img src=x onerror=alert(2)>");
+  assert.equal(await page.locator(".dish img").count(), 0);
+  for (const [view, selector] of [["tables", ".bubble"], ["points", ".rewards"], ["places", ".place-card"]]) {
+    await page.evaluate((v) => { location.hash = `#/${v}`; }, view);
+    await page.waitForSelector(selector);
+    assert.equal(await page.locator(".account-main :is(script, img, i b, [href^='javascript'])").count(), 0, view);
+  }
+  assert.deepEqual(problems, []);
+  await close();
+});
+
+test("asking for a table sends the chosen time and shows what the café refuses", async () => {
+  const { page, sent, close } = await open({ hash: `#/place/${place.id}`, phone: true, answers: { "POST /customer/reservations": [400, { code: "INVALID_INPUT", field: "start" }] } });
+  await page.click(".place-head .btn");
+  const day = new Date(Date.now() + 3 * 86400e3).toISOString().slice(0, 10);
+  await page.fill("#day", day);
+  await page.fill("#time", "20:30");
+  await page.fill("#partySize", "4");
+  await page.fill("#phone", "20 123 456");
+  assert.ok(await page.locator(".ask form").evaluate((f) => f.scrollWidth <= f.clientWidth), "the form fits");
+  await page.click(".ask .btn-green");
+  await page.getByText(en.errors.field_start).waitFor();
+  const { body } = sent.find((s) => s.key === "POST /customer/reservations");
+  assert.deepEqual({ ...body, start: undefined }, { place: place.id, start: undefined, partySize: 4, phone: "20 123 456", note: "" });
+  assert.equal(body.start, await page.evaluate((d) => new Date(`${d}T20:30`).toISOString(), day));
+  await close();
+});
+
+test("a table needs a confirmed email, and cancelling asks first", async () => {
+  const first = await open({ hash: `#/place/${place.id}`, answers: { "GET /customer/me": { customer: { ...customer, emailVerified: false } } } });
+  await first.page.click(".place-head .btn");
+  await first.page.getByText(en.verifyForTable).waitFor();
+  assert.equal(await first.page.locator("#phone").count(), 0);
+  await first.close();
+  const { page, sent, close } = await open({ hash: "#/tables", answers: { [`POST /customer/reservations/${table.id}/cancel`]: { reservation: { ...table, status: "cancelled" } } } });
+  await page.getByRole("button", { name: en.cancelRequest }).click();
+  assert.ok(!sent.some((s) => s.key.startsWith("POST")));
+  await page.getByRole("button", { name: en.yesCancel }).click();
+  await page.locator(".state.is-off", { hasText: en.t_cancelled }).waitFor();
+  await close();
+});
+
+test("rating the service sends only the stars given", async () => {
+  const path = `/customer/orders/${order.id}/staff-rating`;
+  const { page, sent, close } = await open({ hash: "#/orders", answers: {
+    "GET /customer/orders": { orders: [order], nextCursor: null },
+    [`GET ${path}`]: { canRate: true, team: [{ role: "server", name: "Lina", stars: null }, { role: "preparer", name: "Sami", stars: null }] },
+    [`POST ${path}`]: { canRate: false, team: [] },
+  } });
+  await page.getByRole("button", { name: en.rateVisit }).click();
+  await page.locator(".rate").first().locator("label").nth(3).click();
+  await page.click(".ask .btn-green");
+  await page.getByText(en.ratingSent).waitFor();
+  assert.deepEqual(sent.find((s) => s.key === `POST ${path}`).body, { ratings: { server: 4 }, comment: "" });
+  await close();
+});
+
 test("signing in keeps the session and shows the news; a wrong password says so", async () => {
   const wrong = await open({ signedIn: false, answers: { "POST /customer/login": [401, { code: "WRONG_LOGIN" }] } });
   await wrong.page.fill("#email", "t@example.com");
@@ -136,7 +210,7 @@ test("a reaction the server refuses is taken back", async () => {
 for (const lang of Object.keys(LANGS)) {
   test(`${lang}: every tab fits a small phone`, async () => {
     const { page, problems, close } = await open({ lang, phone: true });
-    for (const [tab, selector] of [["news", ".post"], ["orders", ".empty"], ["spending", ".columns"], ["settings", ".board"]]) {
+    for (const [tab, selector] of [["news", ".post"], ["places", ".place-card"], [`place/${place.id}`, ".dish"], ["tables", ".order"], ["points", ".rewards"], ["orders", ".empty"], ["spending", ".columns"], ["settings", ".board"]]) {
       await page.evaluate((t) => { location.hash = `#/${t}`; }, tab);
       await page.waitForSelector(selector);
       assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 360, tab);

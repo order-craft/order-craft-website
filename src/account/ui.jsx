@@ -27,6 +27,7 @@ export const formatters = (lang) => {
   return {
     money: (n) => `${cents.format(n)} ${unit}`,
     count: (n) => number().format(n),
+    decimal: (n) => number({ maximumFractionDigits: 1 }).format(n),
     percent: (n) => number({ style: "percent", maximumFractionDigits: 0 }).format(n),
     day,
     dayTime: date({ weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }),
@@ -45,17 +46,17 @@ export const formatters = (lang) => {
   };
 };
 
-/** Loads a page of something and the pages after it. */
-export function usePages(path, key) {
+/** Loads a page of something and the pages after it: by cursor, or by page number. */
+export function usePages(path, key, by = "cursor") {
   const [state, setState] = useState({ items: null, cursor: null, error: null, busy: false });
   const run = useRef(0);
   const load = async (cursor) => {
     const id = ++run.current;
     setState((s) => ({ items: cursor ? s.items : null, cursor: null, error: null, busy: true }));
     try {
-      const page = await api("GET", path + (cursor ? `${path.includes("?") ? "&" : "?"}cursor=${encodeURIComponent(cursor)}` : ""));
+      const page = await api("GET", path + (cursor ? `${path.includes("?") ? "&" : "?"}${by}=${encodeURIComponent(cursor)}` : ""));
       if (id !== run.current) return;
-      setState((s) => ({ items: [...(cursor ? s.items : []), ...page[key]], cursor: page.nextCursor, error: null, busy: false }));
+      setState((s) => ({ items: [...(cursor ? s.items : []), ...page[key]], cursor: by === "page" ? page.nextPage : page.nextCursor, error: null, busy: false }));
     } catch (error) {
       if (id === run.current) setState((s) => ({ ...s, cursor, error, busy: false }));
     }
@@ -165,7 +166,7 @@ export const CodeField = (props) => {
 };
 
 /** Six digits from the email. Shown before commenting and in the settings. */
-export function VerifyEmail({ onDone }) {
+export function VerifyEmail({ onDone, title }) {
   const { t, me, setMe, toast } = useAccount();
   const form = useSend();
   const submit = (e) => {
@@ -186,7 +187,7 @@ export function VerifyEmail({ onDone }) {
   return (
     <form className="verify" onSubmit={submit}>
       <div>
-        <h3>{t.verifyTitle}</h3>
+        <h3>{title || t.verifyTitle}</h3>
         <p>{before}<bdi>{me.email}</bdi>{after}</p>
       </div>
       <CodeField error={form.fieldError("code")} />

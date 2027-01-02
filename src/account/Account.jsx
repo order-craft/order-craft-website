@@ -3,17 +3,20 @@ import { SESSION_OVER, api, session } from "./api.js";
 import Auth from "./Auth.jsx";
 import News, { OnePost } from "./News.jsx";
 import Orders from "./Orders.jsx";
+import Places, { PlacePage } from "./Places.jsx";
+import Points from "./Points.jsx";
 import Settings from "./Settings.jsx";
 import Spending from "./Spending.jsx";
-import { NewsIcon, OrdersIcon, SettingsIcon, SpendingIcon } from "./icons.jsx";
+import Tables from "./Tables.jsx";
+import { NewsIcon, OrdersIcon, PlacesIcon, SettingsIcon, SpendingIcon } from "./icons.jsx";
 import { AccountContext, Loading, Problem } from "./ui.jsx";
 import "./account.css";
 
-const TABS = [["news", NewsIcon], ["orders", OrdersIcon], ["spending", SpendingIcon], ["settings", SettingsIcon]];
+const TABS = [["news", NewsIcon], ["places", PlacesIcon], ["orders", OrdersIcon], ["spending", SpendingIcon], ["settings", SettingsIcon]];
 
 const readHash = () => {
-  const [view = "news", id] = location.hash.replace(/^#\/?/, "").split("/");
-  return { view: view || "news", id };
+  const [view = "news", id, sub] = location.hash.replace(/^#\/?/, "").split("/");
+  return { view: view || "news", id, sub };
 };
 
 export default function Account({ lang, t }) {
@@ -68,7 +71,7 @@ export default function Account({ lang, t }) {
   }, []);
 
   const value = useMemo(() => ({ t, lang, me, setMe, toast, signedOut }), [t, lang, me]);
-  const view = route.view === "post" || route.view === "place" ? "news" : route.view;
+  const view = { post: "news", place: "places", tables: "places", points: "places" }[route.view] || route.view;
 
   return (
     <AccountContext.Provider value={value}>
@@ -88,7 +91,11 @@ export default function Account({ lang, t }) {
                 : view === "orders" ? <Orders />
                   : view === "spending" ? <Spending />
                     : view === "settings" ? <Settings />
-                      : <News placeId={route.view === "place" ? route.id : undefined} />}
+                      : route.view === "place" && route.id ? <PlacePage key={route.id} id={route.id} sub={route.sub} />
+                        : route.view === "tables" ? <Tables />
+                          : route.view === "points" ? <Points />
+                            : view === "places" ? <Places />
+                              : <News />}
             </div>
           </>
         )}

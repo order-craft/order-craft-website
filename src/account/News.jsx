@@ -33,15 +33,6 @@ function Upcoming() {
 export default function News({ placeId }) {
   const { t, me } = useAccount();
   const [kind, setKind] = useState("");
-  const [place, setPlace] = useState(null);
-  useEffect(() => {
-    setPlace(null);
-    if (!placeId) return undefined;
-    let here = true;
-    api("GET", `/customer/places/${encodeURIComponent(placeId)}`).then((r) => here && setPlace(r.place), () => {});
-    return () => { here = false; };
-  }, [placeId]);
-
   const query = new URLSearchParams({ limit: 10, ...(kind && { kind }), ...(placeId && { place: placeId }) });
   const pages = usePages(`/customer/feed?${query}`, "posts");
   const change = useMemo(() => (post) => pages.update((items) => items.map((p) => (p.id === post.id ? post : p))), []);
@@ -49,13 +40,7 @@ export default function News({ placeId }) {
   return (
     <div className="news">
       <div className="feed">
-        {placeId ? (
-          <header className="place-head">
-            {place && <Avatar {...place} size="big" />}
-            <div><h1 dir="auto">{place?.name || "\u00a0"}</h1><p dir="auto">{place?.address}</p></div>
-            <a className="link" href="#/news">{t.allPlaces}</a>
-          </header>
-        ) : <h1 className="hello">{t.hello.split("{name}")[0]}<bdi>{me.fullName.split(" ")[0]}</bdi>{t.hello.split("{name}")[1]}</h1>}
+        {!placeId && <h1 className="hello">{t.hello.split("{name}")[0]}<bdi>{me.fullName.split(" ")[0]}</bdi>{t.hello.split("{name}")[1]}</h1>}
         <div className="chips" role="group" aria-label={t.news}>
           {KINDS.map((k) => (
             <button key={k} type="button" aria-pressed={k === kind} onClick={() => setKind(k)}>{k ? t[`kinds_${k}`] : t.kindAll}</button>
@@ -67,7 +52,7 @@ export default function News({ placeId }) {
         {pages.items?.map((post) => <Post key={post.id} post={post} onChange={change} />)}
         <More pages={pages} />
       </div>
-      <Upcoming />
+      {!placeId && <Upcoming />}
     </div>
   );
 }

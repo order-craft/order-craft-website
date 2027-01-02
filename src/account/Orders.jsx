@@ -1,7 +1,14 @@
+import { useState } from "react";
+import RateVisit from "./RateVisit.jsx";
 import { ScanIcon } from "./icons.jsx";
 import { Avatar, Loading, More, Problem, fill, formatters, useAccount, usePages } from "./ui.jsx";
 
+const WEEK = 7 * 24 * 3600 * 1000;
+const SERVED = ["delivered", "completed", "archived"];
+const canRate = (o) => SERVED.includes(o.status) && Date.now() - new Date(o.date) < WEEK;
+
 export default function Orders() {
+  const [rating, setRating] = useState(null);
   const { t, lang } = useAccount();
   const f = formatters(lang);
   const pages = usePages("/customer/orders?limit=12", "orders");
@@ -24,14 +31,16 @@ export default function Orders() {
             </header>
             <ul>
               {o.items.map((i, n) => (
-                <li key={n} className="dish-line"><span><bdi dir="ltr">{i.quantity} ×</bdi> <bdi>{i.name}</bdi></span><i /><span>{f.money(i.unitPrice * i.quantity)}</span></li>
+                <li key={n} className="dish-line"><span><bdi dir="ltr">{i.quantity} ×</bdi> <bdi>{i.name}</bdi></span><i /><span>{o.rewardPoints ? t.k_reward : f.money(i.unitPrice * i.quantity)}</span></li>
               ))}
             </ul>
-            <p className="order-total"><span>{t.total}</span><b>{f.money(o.total)}</b></p>
+            <p className="order-total"><span>{t.total}</span><b>{o.rewardPoints ? fill(t.pts, { n: f.count(o.rewardPoints) }) : f.money(o.total)}</b></p>
+            {canRate(o) && <button type="button" className="text-btn" onClick={() => setRating(o.id)}>{t.rateVisit}</button>}
           </li>
         ))}
       </ul>
       <More pages={pages} />
+      {rating && <RateVisit orderId={rating} onClose={() => setRating(null)} />}
     </div>
   );
 }
