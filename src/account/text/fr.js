@@ -223,7 +223,7 @@ export default {
     field_code: "Entrez les 6 chiffres reçus par e-mail.",
     field_text: "Écrivez d’abord quelque chose (1 000 caractères au maximum).",
     REQUESTS_OFF: "Ce café ne prend pas de demandes de table pour le moment.",
-    ALREADY_REQUESTED: "Vous avez déjà une demande ici vers cette heure. Regardez dans « Mes tables ».",
+    ALREADY_REQUESTED: "Vous avez déjà une demande ou une table ici. Pour la changer, annulez-la d’abord dans « Mes tables ».",
     TOO_MANY_REQUESTS: "Plusieurs de vos demandes attendent une réponse. Annulez-en une ou patientez.",
     RESERVATION_CLOSED: "Cette demande est déjà terminée.",
     NOT_SERVED_YET: "Vous pourrez noter une fois la commande servie.",

@@ -223,7 +223,7 @@ export default {
     field_code: "Enter the 6 digits from the email.",
     field_text: "Write something first (1,000 characters at most).",
     REQUESTS_OFF: "This café isn’t taking table requests right now.",
-    ALREADY_REQUESTED: "You already have a request here around that time. Look in “My tables”.",
+    ALREADY_REQUESTED: "You already have a request or a table here. To change it, cancel it first in “My tables”.",
     TOO_MANY_REQUESTS: "You have several requests waiting. Cancel one or wait for an answer.",
     RESERVATION_CLOSED: "This request is already closed.",
     NOT_SERVED_YET: "You can rate once the order is served.",
