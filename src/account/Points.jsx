@@ -1,8 +1,41 @@
 import { useEffect, useState } from "react";
 import { api } from "./api.js";
-import { ScanIcon } from "./icons.jsx";
 import { PlacesNav } from "./Places.jsx";
-import { Avatar, Loading, More, Problem, fill, formatters, useAccount, usePages } from "./ui.jsx";
+import { Avatar, Loading, More, Problem, errorText, fill, formatters, useAccount, usePages } from "./ui.jsx";
+
+const CODE_LASTS = 5 * 60 * 1000;
+
+/** A short code for the waiter, who then uses the points for this customer. */
+function Code() {
+  const { t } = useAccount();
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    if (!code) return undefined;
+    const timer = setTimeout(() => setCode(""), CODE_LASTS);
+    return () => clearTimeout(timer);
+  }, [code]);
+  const show = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      setCode((await api("POST", "/customer/loyalty/code")).code);
+    } catch (err) {
+      setError(err);
+    }
+    setBusy(false);
+  };
+  return (
+    <div className="points-code">
+      <p>{code ? t.codeShown : t.pointsUse}</p>
+      {code
+        ? <output dir="ltr">{code.slice(0, 3)} {code.slice(3)}</output>
+        : <button type="button" className="btn btn-green" disabled={busy} onClick={show}>{t.showCode}</button>}
+      {error && <p role="alert">{errorText(t, error)}</p>}
+    </div>
+  );
+}
 
 function Card({ account }) {
   const { t, lang } = useAccount();
@@ -48,7 +81,7 @@ export default function Points() {
     <div className="narrow">
       <h1>{t.pointsTitle}</h1>
       <PlacesNav view="points" />
-      <p className="scan-hint"><ScanIcon /><span>{t.pointsUse}</span></p>
+      {accounts?.some((a) => a.active && a.points > 0) && <Code />}
       {!accounts && (error ? <Problem error={error} retry={load} /> : <Loading />)}
       {accounts?.length === 0 && <div className="empty"><h2>{t.emptyPoints}</h2><p>{t.emptyPointsBody}</p></div>}
       <ul className="orders">{accounts?.map((a) => <Card key={a.place.id} account={a} />)}</ul>

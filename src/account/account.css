@@ -281,6 +281,8 @@ dialog::backdrop { background: rgb(10 25 18 / 0.72); }
 .order > .bubble { margin-block-start: 0.7rem; }
 .order > .text-btn { display: block; }
 .order > .comment-tools { margin-block-start: 0.5rem; padding-inline-start: 0; font-size: 0.95rem; }
+.points-code { display: grid; gap: 0.8rem; justify-items: start; padding: 1rem 1.25rem; border-radius: 10px; background: var(--pine-soft); }
+.points-code output { font-size: 2.4rem; font-weight: 750; line-height: 1.1; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
 .big-points { font-size: 1.35rem; white-space: nowrap; }
 .rewards > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.4rem 1rem; padding-block: 0.4rem; }
 .rewards .rank-bar { display: block; border-radius: 4px; background: #eee5c6; }

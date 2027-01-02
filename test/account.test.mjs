@@ -128,6 +128,22 @@ test("hostile names, notes and replies from cafés stay text on the new pages", 
   await close();
 });
 
+test("the code for the waiter shows on request, and a refusal says why", async () => {
+  const key = "POST /customer/loyalty/code";
+  const { page, problems, sent, close } = await open({ hash: "#/points", phone: true, answers: { [key]: { code: "042917" } } });
+  await page.getByText(en.pointsUse).waitFor();
+  assert.ok(!sent.some((s) => s.key === key), "no code before asking");
+  await page.getByRole("button", { name: en.showCode }).click();
+  assert.equal(await page.locator(".points-code output").innerText(), "042 917");
+  await page.getByText(en.codeShown).waitFor();
+  assert.deepEqual(problems, []);
+  await close();
+  const refused = await open({ hash: "#/points", answers: { [key]: [429, { code: "RATE_LIMITED" }] } });
+  await refused.page.getByRole("button", { name: en.showCode }).click();
+  await refused.page.locator(".points-code [role=alert]").waitFor();
+  await refused.close();
+});
+
 test("asking for a table sends the chosen time and shows what the café refuses", async () => {
   const { page, sent, close } = await open({ hash: `#/place/${place.id}`, phone: true, answers: { "POST /customer/reservations": [400, { code: "INVALID_INPUT", field: "start" }] } });
   await page.click(".place-head .btn");
